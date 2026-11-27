@@ -1,3 +1,5 @@
+![CI](https://github.com/meghana-kolipaka/maintenix_complete_project/actions/workflows/ci.yml/badge.svg)
+
 # Maintenix
 
 A role-based maintenance request management system built with **Django**. Reporters raise issues, managers assign technicians, and technicians update progress until the request is resolved.
