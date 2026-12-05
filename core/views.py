@@ -4,6 +4,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.db.models import Q
 from django.shortcuts import render, redirect, get_object_or_404
+from . import audit
 from .decorators import roles_required
 from .forms import RegisterForm, MaintenanceRequestForm, AssignTechnicianForm, StatusUpdateForm
 from .models import Asset, MaintenanceRequest
@@ -84,6 +85,7 @@ def report_issue(request):
             if obj.asset:
                 obj.location = obj.location or obj.asset.location
             obj.save()
+            audit.record_event(obj, "created", actor=request.user, to_status=obj.status)
             messages.success(request, f"Request #{obj.pk} submitted successfully.")
             return redirect("request_list")
     else:
@@ -98,12 +100,16 @@ def report_issue(request):
 @roles_required("manager", "admin")
 def assign_request(request, pk):
     obj = get_object_or_404(MaintenanceRequest, pk=pk)
+    old_status = obj.status
     if request.method == "POST":
         form = AssignTechnicianForm(request.POST, instance=obj)
         if form.is_valid():
             item = form.save(commit=False)
             item.status = "assigned"
             item.save()
+            audit.record_event(item, "assigned", actor=request.user, from_status=old_status,
+                               to_status=item.status,
+                               details=f"assigned to {item.assigned_to.username}" if item.assigned_to else "")
             messages.success(request, "Technician assigned successfully.")
             return redirect("request_list")
     else:
@@ -121,10 +127,14 @@ def update_request_status(request, pk):
     if request.user.profile.role == "technician" and obj.assigned_to_id != request.user.id:
         messages.error(request, "This request is not assigned to you.")
         return redirect("request_list")
+    old_status = obj.status
     if request.method == "POST":
         form = StatusUpdateForm(request.POST, request.FILES, instance=obj, role=request.user.profile.role)
         if form.is_valid():
-            form.save()
+            item = form.save()
+            if item.status != old_status:
+                audit.record_event(item, "status_changed", actor=request.user,
+                                   from_status=old_status, to_status=item.status)
             messages.success(request, "Request status updated.")
             return redirect("request_list")
     else:

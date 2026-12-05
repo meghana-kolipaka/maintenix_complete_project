@@ -1,0 +1,8 @@
+{
+  "LambdaFunctionConfigurations": [
+    {
+      "LambdaFunctionArn": "arn:aws:lambda:REGION:ACCOUNT_ID:function:maintenix-upload-logger",
+      "Events": ["s3:ObjectCreated:*"]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+.git
+.github
+.env
+venv/
+__pycache__/
+*.pyc
+db.sqlite3
+media/
+staticfiles/
+screenshots/
+docs/
+aws/

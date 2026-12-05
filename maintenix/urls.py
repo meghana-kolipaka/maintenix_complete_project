@@ -8,6 +8,6 @@ urlpatterns = [
     path("", include("core.urls")),
 ]
 
-# Serve uploaded photos while developing locally
-if settings.DEBUG:
+# Serve uploaded photos from disk while developing locally (not needed with S3)
+if settings.DEBUG and not settings.USE_S3:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
