@@ -91,3 +91,11 @@ AWS is mocked in the tests, so no AWS account is needed to run them.
 
 ## Author
 Kolipaka Meghana: [LinkedIn](https://www.linkedin.com/in/meghana-kolipaka-1274c/) · [GitHub](https://github.com/meghana-kolipaka)
+
+## Linux health check
+
+`scripts/health_check.sh` checks whether the app responds and records disk usage and free memory in `~/health.log`. Tested on Ubuntu (WSL).
+
+To run it every 5 minutes, add this line with `crontab -e`:
+
+    */5 * * * * /bin/bash $HOME/maintenix_complete_project/scripts/health_check.sh
